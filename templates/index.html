@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Tickets</h2>
+
+<form method="post" action="/nuevo">
+
+  <!-- Campo Equipo con sugerencias -->
+  <label for="equipo">Equipo (máx. 50 caracteres)</label>
+  <input id="equipo" name="equipo" list="equipos-list" maxlength="50" placeholder="Ej: IMPRESORA" autocomplete="off" required>
+
+  <datalist id="equipos-list">
+  <!-- Equipos de hardware -->
+  <option value="IMPRESORA"></option>
+  <option value="LAPTOP"></option>
+  <option value="MONITOR"></option>
+  <option value="CPU"></option>
+  <option value="TECLADO"></option>
+  <option value="MOUSE"></option>
+  <option value="ESCÁNER DE DOCUMENTOS"></option>
+  <option value="CAJERO AUTOMÁTICO (ATM)"></option>
+  <option value="CONTADORA DE BILLETES"></option>
+  <option value="LECTOR DE TARJETAS"></option>
+  <option value="ROUTER"></option>
+  <option value="SERVIDOR"></option>
+  <option value="SISTEMA DE CÁMARAS CCTV"></option>
+
+  <!-- Equipos y sistemas de software -->
+  <option value="SISTEMA CORE BANCARIO"></option>
+  <option value="SISTEMA DE CAJA"></option>
+  <option value="SISTEMA DE CRÉDITOS"></option>
+  <option value="SISTEMA DE CLIENTES (CRM)"></option>
+  <option value="SISTEMA DE PLANILLAS"></option>
+  <option value="SISTEMA DE TRANSACCIONES INTERNAS"></option>
+  <option value="CORREO CORPORATIVO"></option>
+  <option value="OFFICE 365"></option>
+  <option value="ANTIVIRUS CORPORATIVO"></option>
+  <option value="VPN INSTITUCIONAL"></option>
+  <option value="FIRMAS DIGITALES"></option>
+</datalist>
+
+  <!-- Campo Descripción -->
+  <label for="descripcion">Descripción del problema (máx. 200 caracteres)</label>
+  <textarea id="descripcion" name="descripcion" maxlength="200" placeholder="Describe brevemente el problema" required></textarea>
+  <div id="sugerencias-container" aria-live="polite" style="margin-top:8px;"></div>
+  <small id="caracteres-info">0/200</small>
+
+
+  <!-- Botón -->
+  <button>Crear Ticket</button>
+</form>
+
+<hr>
+
+{% if tickets %}
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>Título</th><th>Reportado por</th><th>Estado</th><th>Prioridad</th>
+      {% if rol == 'tecnico' %}<th>Acciones</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tickets %}
+    <tr>
+      <td>{{t['id']}}</td>
+      <td>{{t['titulo']}}</td>
+      <td>{{t['reportado_por']}}</td>
+      <td>{{t['estado']}}</td>
+      <td>{{t['prioridad']}}</td>
+      {% if rol == 'tecnico' %}
+      <td>
+        <form method="post" action="/cambiar_estado/{{t['id']}}" style="display:inline;">
+          <button>{{ 'Reabrir' if t['estado']=='cerrado' else 'Cerrar' }}</button>
+        </form>
+        <form method="post" action="/eliminar/{{t['id']}}" style="display:inline;">
+          <button class="secondary">Eliminar</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay tickets todavía.</p>
+{% endif %}
+{% endblock %}
